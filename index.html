@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SriLankan Flight Training Centre — TMS</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f0f4f8; --surface:#fff; --surface2:#f8fafc; --surface3:#eef2f7;
+  --border:#dde3ed; --border2:#c8d3e3;
+  --accent:#1a6fba; --accent-light:#e8f1fb; --accent-hover:#155fa3;
+  --red:#c0392b; --red-light:#fdecea;
+  --green:#1a7a4a; --green-light:#e6f4ee;
+  --amber:#b45309; --amber-light:#fef3c7;
+  --text:#1e2d3d; --text2:#3d5166; --muted:#7a92a8;
+  --a330:#1a6fba; --a330-light:#dbeafe;
+  --a320:#6d28d9; --a320-light:#ede9fe;
+  --ipt:#0e7c7b; --ipt-light:#ccfbf1;
+  --slot-free:#d1fae5; --slot-free-text:#065f46;
+  --slot-taken:#fee2e2; --slot-taken-text:#991b1b;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow:0 4px 12px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.04);
+  --shadow-lg:0 10px 30px rgba(0,0,0,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* TOPBAR */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;height:66px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm);}
+.brand{display:flex;align-items:center;gap:11px;}
+.brand-icon{width:40px;height:40px;background:linear-gradient(135deg,#1a6fba,#2563eb);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 3px 8px rgba(26,111,186,.3);}
+.brand-text .title{font-size:15px;font-weight:800;color:var(--text);}
+.brand-text .sub{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;}
+.nav-tabs{display:flex;gap:2px;}
+.nav-tab{padding:7px 15px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);transition:all .18s;border:1px solid transparent;}
+.nav-tab:hover{color:var(--text);background:var(--surface3);}
+.nav-tab.active{color:var(--accent);background:var(--accent-light);border-color:rgba(26,111,186,.2);}
+.live-badge{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--green);font-family:'JetBrains Mono',monospace;background:var(--green-light);padding:5px 11px;border-radius:20px;border:1px solid rgba(26,122,74,.15);}
+.live-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 1.8s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
+
+.page{display:none;}.page.active{display:block;}
+.main{padding:26px 28px;}
+
+/* STAT CARDS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s;box-shadow:var(--shadow-sm);}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--card-accent,var(--accent));border-radius:14px 14px 0 0;}
+.stat-icon{font-size:22px;margin-bottom:8px;}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:5px;font-weight:700;}
+.stat-value{font-size:34px;font-weight:800;line-height:1;color:var(--text);}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:4px;}
+
+/* GENERIC */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
+.section-title{font-size:15px;font-weight:800;color:var(--text);}
+.badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;}
+.badge-a330{background:var(--a330-light);color:var(--a330);}
+.badge-a320{background:var(--a320-light);color:var(--a320);}
+.badge-total{background:var(--accent-light);color:var(--accent);}
+.badge-slot{background:var(--amber-light);color:var(--amber);}
+.badge-green{background:var(--green-light);color:var(--green);}
+.badge-ipt{background:var(--ipt-light);color:var(--ipt);}
+
+/* LAST UPDATED WIDGET */
+.last-updated-bar{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow-sm);margin-bottom:20px;gap:16px;flex-wrap:wrap;}
+.lu-left{display:flex;align-items:center;gap:10px;}
+.lu-icon{font-size:20px;}
+.lu-label{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:700;margin-bottom:2px;}
+.lu-time{font-size:14px;font-weight:800;color:var(--text);font-family:'JetBrains Mono',monospace;}
+.lu-ago{font-size:11px;color:var(--muted);font-weight:600;margin-top:1px;}
+.lu-right{display:flex;align-items:center;gap:8px;}
+.lu-status{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:5px 12px;border-radius:20px;}
+.lu-status.fresh{background:var(--green-light);color:var(--green);}
+.lu-status.stale{background:var(--amber-light);color:var(--amber);}
+.lu-status.old{background:var(--red-light);color:var(--red);}
+.lu-dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
+
+/* IPT slot buttons — 3-column grid */
+.slot-grid-ipt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px;}
+.slot-btn-ipt{border-radius:10px;padding:14px 8px;text-align:center;cursor:pointer;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;transition:all .18s;border:2px solid var(--border);background:var(--surface2);color:var(--text2);user-select:none;}
+.slot-btn-ipt:hover:not(.slot-taken-btn){border-color:var(--ipt);background:var(--ipt-light);color:var(--ipt);transform:translateY(-1px);}
+.slot-btn-ipt.selected{border-color:var(--ipt);background:var(--ipt);color:#fff;box-shadow:0 3px 10px rgba(14,124,123,.3);}
+.slot-btn-ipt.slot-taken-btn{background:var(--slot-taken);color:var(--slot-taken-text);border-color:#fca5a5;cursor:not-allowed;opacity:.85;}
+.slot-btn-ipt .slot-num{font-size:13px;font-weight:800;display:block;line-height:1;}
+.slot-btn-ipt .slot-lbl{font-size:18px;margin-bottom:2px;display:block;}
+
+/* Dashboard slot grid — 3 columns for 3 devices */
+.slot-status-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.sim-slot-body-ipt{padding:13px 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+
+.data-table{width:100%;border-collapse:collapse;}
+.data-table th{text-align:left;padding:10px 14px;font-size:10px;text-transform:uppercase;letter-spacing:1.8px;color:var(--muted);border-bottom:1px solid var(--border);background:var(--surface2);font-weight:700;}
+.data-table td{padding:10px 14px;font-size:13px;border-bottom:1px solid var(--border);transition:background .12s;color:var(--text2);font-weight:500;}
+.data-table tr:hover td{background:var(--surface2);}
+.data-table tr:last-child td{border-bottom:none;}
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm);}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px;}
+.full-col{margin-top:18px;}
+
+/* INST CARDS */
+.inst-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;}
+.inst-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;transition:all .2s;box-shadow:var(--shadow-sm);}
+.inst-card:hover{border-color:var(--accent);box-shadow:var(--shadow);transform:translateY(-2px);}
+.inst-avatar{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,var(--accent-light),var(--a330-light));display:flex;align-items:center;justify-content:center;font-size:14px;margin-bottom:9px;font-weight:800;color:var(--accent);}
+.inst-name{font-weight:700;font-size:13.5px;margin-bottom:2px;color:var(--text);}
+.inst-role{font-size:10px;color:var(--muted);margin-bottom:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.inst-bar{height:4px;background:var(--border);border-radius:3px;margin-top:9px;overflow:hidden;}
+.inst-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--a330),var(--a320));transition:width .6s ease;}
+.course-chip{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:700;background:var(--accent-light);color:var(--accent);margin:2px;}
+
+/* FORM */
+.form-panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;max-width:740px;margin:0 auto;box-shadow:var(--shadow);}
+.form-panel-title{font-size:17px;font-weight:800;margin-bottom:20px;color:var(--text);}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group.full{grid-column:1/-1;}
+label{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:700;}
+select,input[type="date"],input[type="text"],textarea{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px 13px;border-radius:9px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;outline:none;transition:border-color .18s,box-shadow .18s;appearance:none;-webkit-appearance:none;}
+select:focus,input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,111,186,.1);}
+option{background:var(--surface);color:var(--text);}
+textarea{resize:vertical;min-height:75px;}
+
+/* SLOTS */
+.slot-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:4px;}
+.slot-btn{border-radius:10px;padding:11px 5px;text-align:center;cursor:pointer;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;transition:all .18s;border:2px solid var(--border);background:var(--surface2);color:var(--text2);user-select:none;}
+.slot-btn:hover:not(.slot-taken-btn){border-color:var(--accent);background:var(--accent-light);color:var(--accent);transform:translateY(-1px);}
+.slot-btn.selected{border-color:var(--accent);background:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(26,111,186,.3);}
+.slot-btn.slot-taken-btn{background:var(--slot-taken);color:var(--slot-taken-text);border-color:#fca5a5;cursor:not-allowed;opacity:.85;}
+.slot-btn .slot-num{font-size:19px;font-weight:800;display:block;line-height:1;}
+.slot-btn .slot-lbl{font-size:9px;letter-spacing:.5px;text-transform:uppercase;margin-top:3px;display:block;opacity:.8;}
+.slot-availability{font-size:12px;color:var(--muted);margin-top:7px;font-weight:600;}
+
+/* BUTTONS */
+.btn{padding:10px 24px;border-radius:9px;border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;transition:all .18s;}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(26,111,186,.25);}
+.btn-primary:hover{background:var(--accent-hover);transform:translateY(-1px);box-shadow:0 4px 14px rgba(26,111,186,.35);}
+.btn-secondary{background:var(--surface2);color:var(--text2);border:1px solid var(--border);}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+.btn-danger{background:var(--red-light);color:var(--red);border:1px solid rgba(192,57,43,.2);}
+.btn-danger:hover{background:rgba(192,57,43,.15);}
+.btn-success{background:var(--green-light);color:var(--green);border:1px solid rgba(26,122,74,.2);}
+.btn-success:hover{background:rgba(26,122,74,.15);}
+.btn-sm{padding:5px 13px;font-size:11px;border-radius:7px;}
+.form-actions{display:flex;gap:11px;margin-top:5px;grid-column:1/-1;}
+
+/* MANAGE */
+.mgmt-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+.mgmt-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm);}
+.mgmt-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface2);}
+.mgmt-title{font-size:14px;font-weight:800;color:var(--text);}
+.mgmt-add{display:flex;gap:8px;padding:13px 15px;border-bottom:1px solid var(--border);}
+.mgmt-add input{flex:1;}
+.mgmt-list{max-height:300px;overflow-y:auto;}
+.mgmt-item{display:flex;align-items:center;justify-content:space-between;padding:9px 15px;border-bottom:1px solid var(--border);font-size:13px;transition:background .12s;font-weight:600;color:var(--text2);}
+.mgmt-item:hover{background:var(--surface2);}
+.mgmt-item:last-child{border-bottom:none;}
+.mgmt-item-idx{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);width:22px;font-weight:600;}
+
+/* TOAST */
+.toast{position:fixed;bottom:26px;right:26px;background:var(--surface);border:1.5px solid var(--green);color:var(--green);padding:12px 18px;border-radius:11px;font-size:13px;font-weight:700;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow-lg);}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.warn{border-color:var(--amber);color:var(--amber);}
+.toast.err{border-color:var(--red);color:var(--red);}
+
+/* CHARTS */
+.chart-wrap{display:flex;align-items:flex-end;gap:7px;height:120px;padding:6px 0 0;}
+.chart-bar-group{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;min-width:0;}
+.chart-bar{width:100%;border-radius:4px 4px 0 0;min-height:4px;transition:height .5s;}
+.chart-count{font-size:10px;font-weight:700;color:var(--accent);font-family:'JetBrains Mono',monospace;}
+.chart-label{font-size:9px;color:var(--muted);text-align:center;word-break:break-word;font-weight:600;}
+.empty{text-align:center;padding:34px 18px;color:var(--muted);font-size:13px;font-weight:600;}
+.empty-icon{font-size:28px;margin-bottom:7px;opacity:.5;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--surface2);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(20,35,55,.4);backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;width:600px;max-height:82vh;overflow-y:auto;position:relative;box-shadow:var(--shadow-lg);animation:slideUp .22s ease;}
+@keyframes slideUp{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-close{position:absolute;top:14px;right:14px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.modal-close:hover{color:var(--red);border-color:var(--red);background:var(--red-light);}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0;}
+
+/* TODAY SLOTS */
+.slot-status-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.sim-slot-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm);}
+.sim-slot-head{padding:13px 16px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--border);background:var(--surface2);}
+.sim-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.sim-slot-title{font-size:14px;font-weight:800;color:var(--text);}
+.sim-slot-body{padding:13px 16px;display:grid;grid-template-columns:repeat(5,1fr);gap:7px;}
+.slot-pill{border-radius:9px;padding:10px 3px;text-align:center;font-size:11px;font-weight:700;}
+.slot-pill.free{background:var(--slot-free);color:var(--slot-free-text);}
+.slot-pill.taken{background:var(--slot-taken);color:var(--slot-taken-text);}
+.slot-pill .sp-num{font-size:17px;font-weight:800;display:block;line-height:1;}
+.slot-pill .sp-lbl{font-size:9px;display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ═══════════════════════════════════════════════
+   REPORTS PAGE
+═══════════════════════════════════════════════ */
+.report-controls{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow-sm);margin-bottom:24px;}
+.report-controls-title{font-size:14px;font-weight:800;color:var(--text);margin-bottom:14px;}
+.report-controls-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;}
+.report-control-group{display:flex;flex-direction:column;gap:5px;}
+.report-control-group label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:700;}
+.report-control-group select,
+.report-control-group input[type="number"]{width:auto;padding:8px 12px;}
+
+/* Period type tabs */
+.period-tabs{display:flex;gap:4px;}
+.period-tab{padding:8px 16px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--border);background:var(--surface2);transition:all .15s;}
+.period-tab:hover{color:var(--text);background:var(--surface3);}
+.period-tab.active{color:var(--accent);background:var(--accent-light);border-color:rgba(26,111,186,.3);}
+
+/* Report output */
+.report-output{display:none;}
+.report-output.visible{display:block;}
+.report-header-card{background:linear-gradient(135deg,#1a6fba,#2563eb);color:#fff;border-radius:14px;padding:24px 28px;margin-bottom:20px;position:relative;overflow:hidden;}
+.report-header-card::after{content:'✈';position:absolute;right:20px;bottom:-10px;font-size:80px;opacity:.08;}
+.report-period-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;opacity:.8;margin-bottom:6px;}
+.report-main-title{font-size:22px;font-weight:800;margin-bottom:2px;}
+.report-sub{font-size:13px;opacity:.75;}
+.report-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;}
+.kpi-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--kpi-color,var(--accent));border-radius:12px 12px 0 0;}
+.kpi-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:5px;}
+.kpi-value{font-size:28px;font-weight:800;color:var(--text);line-height:1;}
+.kpi-sub{font-size:11px;color:var(--muted);margin-top:4px;}
+
+/* Report section */
+.rep-section{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:18px;}
+.rep-section-head{padding:14px 18px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.rep-section-title{font-size:14px;font-weight:800;color:var(--text);}
+.rep-section-body{padding:18px;}
+
+/* Utilization bar row */
+.util-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.util-row:last-child{margin-bottom:0;}
+.util-name{font-size:13px;font-weight:600;color:var(--text2);width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;}
+.util-bar-wrap{flex:1;height:18px;background:var(--surface3);border-radius:5px;overflow:hidden;border:1px solid var(--border);}
+.util-bar-fill{height:100%;border-radius:5px;transition:width .6s ease;}
+.util-count{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--text2);width:40px;text-align:right;flex-shrink:0;}
+.util-pct{font-size:11px;color:var(--muted);font-weight:600;width:38px;text-align:right;flex-shrink:0;}
+
+/* Monthly breakdown table */
+.month-mini-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;}
+.month-cell{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 6px;text-align:center;}
+.month-cell-name{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
+.month-cell-val{font-size:18px;font-weight:800;color:var(--accent);}
+.month-cell-sub{font-size:9px;color:var(--muted);font-weight:600;}
+
+/* Print styles */
+@media print{
+  .topbar,.report-controls,.no-print{display:none!important;}
+  body{background:#fff;}
+  .report-output{display:block!important;}
+  .page{display:block!important;}
+  .main{padding:0;}
+  .rep-section,.kpi-card,.report-header-card{box-shadow:none;break-inside:avoid;}
+  .btn{display:none;}
+}
+
+@media(max-width:900px){
+  .stats-row,.report-kpis{grid-template-columns:repeat(2,1fr);}
+  .two-col,.mgmt-grid,.inst-grid,.slot-status-grid{grid-template-columns:1fr;}
+  .form-grid{grid-template-columns:1fr;}
+  .main{padding:14px;}
+  .topbar{padding:0 12px;}
+  .period-tabs,.report-controls-row{flex-wrap:wrap;}
+  .util-name{width:120px;}
+  .month-mini-grid{grid-template-columns:repeat(3,1fr);}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon">✈️</div>
+    <div class="brand-text">
+      <div class="title">SriLankan Flight Training Centre</div>
+      <div class="sub">Training Management System</div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="showPage('dashboard',this)">📊 Dashboard</div>
+    <div class="nav-tab" onclick="showPage('log',this)">📝 Log Training</div>
+    <div class="nav-tab" onclick="showPage('instructors',this)">👨‍✈️ Instructors</div>
+    <div class="nav-tab" onclick="showPage('reports',this)">📄 Reports</div>
+    <div class="nav-tab" onclick="showPage('manage',this)">⚙️ Manage</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div id="sync-status" style="font-size:12px;color:var(--muted);font-weight:600;">☁️ Connecting…</div>
+    <button onclick="manualRefresh()" style="background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;color:var(--text2);font-family:'Nunito',sans-serif;" title="Refresh data from Google Sheets">↺ Refresh</button>
+    <div class="live-badge"><div class="live-dot"></div><span id="liveTime">--:--:--</span></div>
+  </div>
+</div>
+
+<!-- ═══════════ DASHBOARD ═══════════ -->
+<div id="page-dashboard" class="page active">
+  <div class="main">
+    <div class="stats-row" style="grid-template-columns:repeat(5,1fr);">
+      <div class="stat-card" style="--card-accent:#1a6fba"><div class="stat-icon">🗂️</div><div class="stat-label">Total Sessions</div><div class="stat-value" id="stat-total">0</div><div class="stat-sub">All time</div></div>
+      <div class="stat-card" style="--card-accent:#1a6fba"><div class="stat-icon">🛫</div><div class="stat-label">A330 Sessions</div><div class="stat-value" id="stat-a330">0</div><div class="stat-sub">Airbus A330</div></div>
+      <div class="stat-card" style="--card-accent:#6d28d9"><div class="stat-icon">🛩️</div><div class="stat-label">A320 Sessions</div><div class="stat-value" id="stat-a320">0</div><div class="stat-sub">Airbus A320</div></div>
+      <div class="stat-card" style="--card-accent:#0e7c7b"><div class="stat-icon">🖥️</div><div class="stat-label">IPT Sessions</div><div class="stat-value" id="stat-ipt">0</div><div class="stat-sub">Panel Trainer</div></div>
+      <div class="stat-card" style="--card-accent:#1a7a4a"><div class="stat-icon">👨‍✈️</div><div class="stat-label">Active Instructors</div><div class="stat-value" id="stat-inst">0</div><div class="stat-sub">With sessions logged</div></div>
+    </div>
+    <div class="last-updated-bar" id="last-updated-bar">
+      <div class="lu-left">
+        <div class="lu-icon">🕐</div>
+        <div>
+          <div class="lu-label">Last Session Logged</div>
+          <div class="lu-time" id="lu-time">No sessions yet</div>
+          <div class="lu-ago" id="lu-ago"></div>
+        </div>
+      </div>
+      <div class="lu-right">
+        <div class="lu-status fresh" id="lu-status" style="display:none"><div class="lu-dot"></div><span id="lu-status-text">Up to date</span></div>
+      </div>
+    </div>
+    <div class="section-header">
+      <div class="section-title">Today's Training Device Slots &nbsp;<span id="today-label" style="color:var(--accent);font-weight:700;font-size:13px;"></span></div>
+      <span class="badge badge-slot">A330/A320: 5 slots · IPT: 3 slots per day</span>
+    </div>
+    <div class="slot-status-grid" id="slot-status-grid"></div>
+    <div class="two-col">
+      <div>
+        <div class="section-header"><div class="section-title">Sessions by Course</div></div>
+        <div class="table-wrap"><div id="course-chart" style="padding:14px 18px 10px;"><div class="empty"><div class="empty-icon">📊</div>No sessions yet</div></div></div>
+      </div>
+      <div>
+        <div class="section-header"><div class="section-title">Simulator Usage</div></div>
+        <div class="table-wrap" style="padding:20px;"><div id="sim-usage"><div class="empty"><div class="empty-icon">🛩️</div>No data yet</div></div></div>
+      </div>
+    </div>
+    <div class="full-col">
+      <div class="section-header">
+        <div class="section-title">Recent Sessions</div>
+        <span class="badge badge-total" id="total-badge">0 total</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>#</th><th>Date</th><th>Sim</th><th>Slot</th><th>Instructor</th><th>Course</th><th>Remarks</th></tr></thead>
+          <tbody id="sessions-tbody"><tr><td colspan="7"><div class="empty"><div class="empty-icon">📋</div>No sessions yet</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ LOG TRAINING ═══════════ -->
+<div id="page-log" class="page">
+  <div class="main">
+    <div class="form-panel">
+      <div class="form-panel-title">✍️ Log New Training Session</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="f-date" onchange="updateSlots()">
+        </div>
+        <div class="form-group">
+          <label>Training Device</label>
+          <select id="f-sim" onchange="updateSlots()">
+            <option value="">— Select Device —</option>
+            <option value="A330">Airbus A330 Simulator</option>
+            <option value="A320">Airbus A320 Simulator</option>
+            <option value="IPT">Integrated Panel Trainer (IPT)</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label id="slot-label">Training Slot</label>
+          <div id="slot-container">
+            <!-- rendered dynamically based on device selection -->
+            <div style="color:var(--muted);font-size:13px;font-weight:600;padding:10px 0;">Select a training device to see available slots</div>
+          </div>
+          <div class="slot-availability" id="slot-avail">Select a date and training device to see slot availability</div>
+        </div>
+        <div class="form-group full">
+          <label>Instructor</label>
+          <select id="f-inst"><option value="">— Select Instructor —</option></select>
+        </div>
+        <div class="form-group full">
+          <label>Course</label>
+          <select id="f-course"><option value="">— Select Course —</option></select>
+        </div>
+        <div class="form-group full">
+          <label>Remarks (optional)</label>
+          <textarea id="f-remarks" placeholder="Additional notes..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="logSession()">✓ Log Session</button>
+          <button class="btn btn-secondary" onclick="clearForm()">↺ Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ INSTRUCTORS ═══════════ -->
+<div id="page-instructors" class="page">
+  <div class="main">
+    <div class="section-header" style="margin-bottom:16px;">
+      <div class="section-title">Instructor Overview</div>
+      <span class="badge badge-total" id="inst-count-badge">0 instructors</span>
+    </div>
+    <div class="inst-grid" id="inst-grid">
+      <div class="empty" style="grid-column:1/-1"><div class="empty-icon">👨‍✈️</div>Add instructors in the Manage tab</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ REPORTS ═══════════ -->
+<div id="page-reports" class="page">
+  <div class="main">
+
+    <!-- CONTROLS -->
+    <div class="report-controls no-print">
+      <div class="report-controls-title">📄 Generate Utilization Report</div>
+      <div class="report-controls-row">
+        <div class="report-control-group">
+          <label>Report Period</label>
+          <div class="period-tabs">
+            <div class="period-tab active" onclick="setPeriodType('monthly',this)">Monthly</div>
+            <div class="period-tab" onclick="setPeriodType('quarterly',this)">Quarterly</div>
+            <div class="period-tab" onclick="setPeriodType('halfyear',this)">Half-Year</div>
+            <div class="period-tab" onclick="setPeriodType('yearly',this)">Yearly</div>
+          </div>
+        </div>
+        <div class="report-control-group" id="ctrl-year-group">
+          <label>Year</label>
+          <select id="ctrl-year" style="width:110px;"></select>
+        </div>
+        <div class="report-control-group" id="ctrl-month-group">
+          <label>Month</label>
+          <select id="ctrl-month" style="width:140px;">
+            <option value="0">January</option><option value="1">February</option>
+            <option value="2">March</option><option value="3">April</option>
+            <option value="4">May</option><option value="5">June</option>
+            <option value="6">July</option><option value="7">August</option>
+            <option value="8">September</option><option value="9">October</option>
+            <option value="10">November</option><option value="11">December</option>
+          </select>
+        </div>
+        <div class="report-control-group" id="ctrl-quarter-group" style="display:none;">
+          <label>Quarter</label>
+          <select id="ctrl-quarter" style="width:130px;">
+            <option value="1">Q1 (Jan–Mar)</option>
+            <option value="2">Q2 (Apr–Jun)</option>
+            <option value="3">Q3 (Jul–Sep)</option>
+            <option value="4">Q4 (Oct–Dec)</option>
+          </select>
+        </div>
+        <div class="report-control-group" id="ctrl-half-group" style="display:none;">
+          <label>Half</label>
+          <select id="ctrl-half" style="width:160px;">
+            <option value="1">H1 (Jan–Jun)</option>
+            <option value="2">H2 (Jul–Dec)</option>
+          </select>
+        </div>
+        <div class="report-control-group" style="flex-direction:row;gap:8px;align-items:flex-end;">
+          <button class="btn btn-primary" onclick="generateReport()">Generate Report</button>
+          <button class="btn btn-secondary no-print" onclick="printReport()">🖨 Print / PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORT OUTPUT -->
+    <div class="report-output" id="report-output">
+
+      <!-- Header -->
+      <div class="report-header-card">
+        <div class="report-period-label" id="rpt-period-label">MONTHLY REPORT</div>
+        <div class="report-main-title" id="rpt-title">Simulator Utilization Report</div>
+        <div class="report-sub" id="rpt-subtitle">SriLankan Flight Training Centre &nbsp;·&nbsp; <span id="rpt-date-range"></span></div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="report-kpis" style="grid-template-columns:repeat(5,1fr);">
+        <div class="kpi-card" style="--kpi-color:#1a6fba"><div class="kpi-label">Total Sessions</div><div class="kpi-value" id="rpt-kpi-total">0</div><div class="kpi-sub">In period</div></div>
+        <div class="kpi-card" style="--kpi-color:#1a6fba"><div class="kpi-label">A330 Sessions</div><div class="kpi-value" id="rpt-kpi-a330">0</div><div class="kpi-sub">Airbus A330</div></div>
+        <div class="kpi-card" style="--kpi-color:#6d28d9"><div class="kpi-label">A320 Sessions</div><div class="kpi-value" id="rpt-kpi-a320">0</div><div class="kpi-sub">Airbus A320</div></div>
+        <div class="kpi-card" style="--kpi-color:#0e7c7b"><div class="kpi-label">IPT Sessions</div><div class="kpi-value" id="rpt-kpi-ipt">0</div><div class="kpi-sub">Panel Trainer</div></div>
+        <div class="kpi-card" style="--kpi-color:#1a7a4a"><div class="kpi-label">Active Instructors</div><div class="kpi-value" id="rpt-kpi-inst">0</div><div class="kpi-sub">In period</div></div>
+      </div>
+
+      <!-- Simulator Utilization -->
+      <div class="rep-section">
+        <div class="rep-section-head">
+          <div class="rep-section-title">🛫 Simulator Utilization</div>
+          <span class="badge badge-total" id="rpt-sim-cap"></span>
+        </div>
+        <div class="rep-section-body" id="rpt-sim-body"></div>
+      </div>
+
+      <!-- Monthly Breakdown (hidden for monthly) -->
+      <div class="rep-section" id="rpt-breakdown-section">
+        <div class="rep-section-head">
+          <div class="rep-section-title">📅 Period Breakdown</div>
+        </div>
+        <div class="rep-section-body" id="rpt-breakdown-body"></div>
+      </div>
+
+      <!-- Instructor Utilization -->
+      <div class="rep-section">
+        <div class="rep-section-head">
+          <div class="rep-section-title">👨‍✈️ Instructor Utilization</div>
+          <span class="badge badge-total" id="rpt-inst-count"></span>
+        </div>
+        <div class="rep-section-body" id="rpt-inst-body"></div>
+      </div>
+
+      <!-- Course Breakdown -->
+      <div class="rep-section">
+        <div class="rep-section-head">
+          <div class="rep-section-title">📚 Course Breakdown</div>
+        </div>
+        <div class="rep-section-body" id="rpt-course-body"></div>
+      </div>
+
+      <!-- Detailed session list -->
+      <div class="rep-section">
+        <div class="rep-section-head">
+          <div class="rep-section-title">📋 Detailed Session Log</div>
+          <span class="badge badge-green" id="rpt-session-count"></span>
+        </div>
+        <div style="overflow:hidden;">
+          <table class="data-table">
+            <thead><tr><th>#</th><th>Date</th><th>Simulator</th><th>Slot</th><th>Instructor</th><th>Course</th><th>Remarks</th></tr></thead>
+            <tbody id="rpt-session-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div style="text-align:center;padding:18px;color:var(--muted);font-size:12px;font-weight:600;">
+        Generated by SriLankan Flight Training Centre TMS &nbsp;·&nbsp; <span id="rpt-gen-time"></span>
+      </div>
+    </div><!-- /report-output -->
+  </div>
+</div>
+
+<!-- ═══════════ MANAGE ═══════════ -->
+<div id="page-manage" class="page">
+  <div class="main">
+    <div class="section-header" style="margin-bottom:16px;">
+      <div class="section-title">Manage Instructors &amp; Courses</div>
+    </div>
+    <div class="mgmt-grid">
+      <div class="mgmt-card">
+        <div class="mgmt-head"><div class="mgmt-title">👤 Instructors</div><span class="badge badge-total" id="inst-mgmt-count">0</span></div>
+        <div class="mgmt-add">
+          <input type="text" id="new-inst" placeholder="e.g. Capt. K. Ranasinghe" onkeydown="if(event.key==='Enter')addInstructor()">
+          <button class="btn btn-primary btn-sm" onclick="addInstructor()">+ Add</button>
+        </div>
+        <div class="mgmt-list" id="inst-list"><div class="empty"><div class="empty-icon">👤</div>No instructors added</div></div>
+      </div>
+      <div class="mgmt-card">
+        <div class="mgmt-head"><div class="mgmt-title">📚 Training Courses</div><span class="badge badge-total" id="course-mgmt-count">0</span></div>
+        <div class="mgmt-add">
+          <input type="text" id="new-course" placeholder="e.g. Type Rating — A330" onkeydown="if(event.key==='Enter')addCourse()">
+          <button class="btn btn-primary btn-sm" onclick="addCourse()">+ Add</button>
+        </div>
+        <div class="mgmt-list" id="course-list"><div class="empty"><div class="empty-icon">📚</div>No courses added</div></div>
+      </div>
+    </div>
+    <div class="full-col" style="margin-top:24px;">
+      <div class="section-header">
+        <div class="section-title">Full Session Log</div>
+        <button class="btn btn-danger btn-sm" onclick="clearAllSessions()">🗑 Clear All</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>#</th><th>Date</th><th>Sim</th><th>Slot</th><th>Instructor</th><th>Course</th><th>Action</th></tr></thead>
+          <tbody id="mgmt-tbody"><tr><td colspan="7" class="empty">No sessions</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INSTRUCTOR MODAL -->
+<div class="modal-overlay" id="inst-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-close" onclick="closeModal()">×</div>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── CONFIG — paste your Web App URL here after deploying ──────────
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz6_zE0TWhHqiIm5Ng--_jSmXfCoQNUm--TEgTddVZLM5Lb2rDd0m6aaQSWAZVlPPVUTA/exec';
+
+// ─── STATE ─────────────────────────────────────────
+let state={instructors:[],courses:[],sessions:[],lastUpdated:null};
+let selectedSlot=null;
+let periodType='monthly';
+let syncPending=false;
+let syncTimer=null;
+let isOnline=false;
+
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTHS_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const IPT_SLOTS=[{id:'MORNING',icon:'🌅',label:'Morning'},{id:'AFTERNOON',icon:'☀️',label:'Afternoon'},{id:'NIGHT',icon:'🌙',label:'Night'}];
+const SIM_SLOTS=[1,2,3,4,5];
+
+// ─── SYNC ENGINE ───────────────────────────────────
+function setSyncStatus(status, msg){
+  const el=document.getElementById('sync-status');
+  if(!el)return;
+  const icons={idle:'☁️',syncing:'🔄',ok:'✅',error:'⚠️',unconfigured:'🔧'};
+  const colors={idle:'var(--muted)',syncing:'var(--amber)',ok:'var(--green)',error:'var(--red)',unconfigured:'var(--amber)'};
+  el.innerHTML=`<span style="color:${colors[status]};font-weight:700;font-size:12px;">${icons[status]} ${msg}</span>`;
+}
+
+async function loadFromSheets(){
+  if(!SCRIPT_URL||SCRIPT_URL==='PASTE_YOUR_SCRIPT_URL_HERE'){
+    setSyncStatus('unconfigured','Not connected — see setup guide');
+    // Fall back to localStorage so app still works
+    try{const s=localStorage.getItem('ftc_v2');if(s)state=JSON.parse(s);}catch(e){}
+    return;
+  }
+  setSyncStatus('syncing','Loading from Google Sheets…');
+  try{
+    const res=await fetch(SCRIPT_URL+'?action=load');
+    const json=await res.json();
+    if(json.ok && json.data){
+      state=json.data;
+      if(!state.instructors)state.instructors=[];
+      if(!state.courses)state.courses=[];
+      if(!state.sessions)state.sessions=[];
+      localStorage.setItem('ftc_v2',JSON.stringify(state)); // local cache
+      isOnline=true;
+      setSyncStatus('ok','Synced with Google Sheets');
+    } else {
+      throw new Error(json.error||'Unknown error');
+    }
+  } catch(e){
+    setSyncStatus('error','Offline — using local cache');
+    try{const s=localStorage.getItem('ftc_v2');if(s)state=JSON.parse(s);}catch(e2){}
+  }
+}
+
+async function saveToSheets(){
+  localStorage.setItem('ftc_v2',JSON.stringify(state)); // always cache locally
+  if(!SCRIPT_URL||SCRIPT_URL==='PASTE_YOUR_SCRIPT_URL_HERE') return;
+  setSyncStatus('syncing','Saving…');
+  try{
+    await fetch(SCRIPT_URL,{
+      method:'POST',
+      body:JSON.stringify({action:'save',data:state})
+    });
+    setSyncStatus('ok','Saved to Google Sheets ✓');
+  } catch(e){
+    setSyncStatus('error','Save failed — saved locally only');
+  }
+}
+
+// Debounced save — waits 800ms after last change before syncing
+function save(){
+  localStorage.setItem('ftc_v2',JSON.stringify(state));
+  clearTimeout(syncTimer);
+  setSyncStatus('syncing','Pending save…');
+  syncTimer=setTimeout(()=>saveToSheets(),800);
+}
+
+async function manualRefresh(){
+  setSyncStatus('syncing','Refreshing…');
+  await loadFromSheets();
+  renderDashboard();
+  toast('🔄 Data refreshed from Google Sheets');
+}
+
+// ─── NAV ───────────────────────────────────────────
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  if(id==='dashboard')renderDashboard();
+  if(id==='instructors')renderInstructors();
+  if(id==='log'){populateForm();updateSlots();}
+  if(id==='reports')initReportControls();
+  if(id==='manage')renderManage();
+}
+
+// ─── CLOCK ─────────────────────────────────────────
+setInterval(()=>{document.getElementById('liveTime').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});},1000);
+function todayStr(){return new Date().toISOString().split('T')[0];}
+
+// ─── SLOTS ─────────────────────────────────────────
+function usedSlots(date,sim){return state.sessions.filter(s=>s.date===date&&s.sim===sim).map(s=>s.slot);}
+
+function updateSlots(){
+  const date=document.getElementById('f-date').value;
+  const sim=document.getElementById('f-sim').value;
+  selectedSlot=null;
+  const container=document.getElementById('slot-container');
+  const avail=document.getElementById('slot-avail');
+  const lbl=document.getElementById('slot-label');
+  if(!sim){
+    container.innerHTML='<div style="color:var(--muted);font-size:13px;font-weight:600;padding:10px 0;">Select a training device to see available slots</div>';
+    avail.textContent='Select a date and training device to see slot availability';
+    return;
+  }
+  if(sim==='IPT'){
+    lbl.textContent='IPT Session — Morning / Afternoon / Night (max 3 per day)';
+    const used=date?usedSlots(date,sim):[];
+    const free=3-used.length;
+    container.innerHTML=`<div class="slot-grid-ipt">${IPT_SLOTS.map(s=>{
+      const taken=used.includes(s.id);
+      return `<div class="slot-btn-ipt${taken?' slot-taken-btn':''}" ${!taken?`onclick="selectSlotIPT('${s.id}')"`:''}id="slot-${s.id}">
+        <span class="slot-lbl">${s.icon}</span>
+        <span class="slot-num">${s.label}</span>
+        ${taken?'<span style="font-size:9px;opacity:.7;margin-top:2px;display:block;">Booked</span>':''}
+      </div>`;
+    }).join('')}</div>`;
+    if(!date) avail.textContent='Select a date to see availability';
+    else if(free===0) avail.innerHTML='<span style="color:var(--red);font-weight:700;">⛔ All 3 IPT slots are booked for this date.</span>';
+    else avail.innerHTML=`<span style="color:var(--ipt);font-weight:700;">✓ ${free} of 3 IPT slots available</span> — click a session above to select`;
+  } else {
+    lbl.textContent='Training Slot — select an available slot (max 5 per day)';
+    const used=date?usedSlots(date,sim):[];
+    const free=5-used.length;
+    container.innerHTML=`<div class="slot-grid">${SIM_SLOTS.map(n=>{
+      const taken=used.includes(n);
+      return `<div class="slot-btn${taken?' slot-taken-btn':''}" ${!taken?`onclick="selectSlot(${n})"`:''}id="slot-${n}"><span class="slot-num">${n}</span><span class="slot-lbl">Slot</span></div>`;
+    }).join('')}</div>`;
+    if(!date) avail.textContent='Select a date to see availability';
+    else if(free===0) avail.innerHTML='<span style="color:var(--red);font-weight:700;">⛔ All 5 slots are fully booked.</span>';
+    else avail.innerHTML=`<span style="color:var(--green);font-weight:700;">✓ ${free} of 5 slots available</span> — click a free slot to select`;
+  }
+}
+function selectSlot(n){
+  const date=document.getElementById('f-date').value,sim=document.getElementById('f-sim').value;
+  if(!date||!sim){toast('⚠ Select date and device first','warn');return;}
+  if(usedSlots(date,sim).includes(n)){toast('⚠ Slot '+n+' is already booked','warn');return;}
+  selectedSlot=n;
+  document.querySelectorAll('.slot-btn').forEach(b=>b.classList.remove('selected'));
+  const el=document.getElementById('slot-'+n);if(el)el.classList.add('selected');
+}
+function selectSlotIPT(id){
+  const date=document.getElementById('f-date').value,sim=document.getElementById('f-sim').value;
+  if(!date||!sim){toast('⚠ Select date and device first','warn');return;}
+  if(usedSlots(date,sim).includes(id)){toast('⚠ '+id+' session is already booked','warn');return;}
+  selectedSlot=id;
+  document.querySelectorAll('.slot-btn-ipt').forEach(b=>b.classList.remove('selected'));
+  const el=document.getElementById('slot-'+id);if(el)el.classList.add('selected');
+}
+
+// ─── FORM ──────────────────────────────────────────
+function populateForm(){
+  const d=document.getElementById('f-date');if(!d.value)d.value=todayStr();
+  const iS=document.getElementById('f-inst'),cS=document.getElementById('f-course');
+  iS.innerHTML='<option value="">— Select Instructor —</option>';
+  state.instructors.forEach(i=>iS.innerHTML+=`<option>${i}</option>`);
+  cS.innerHTML='<option value="">— Select Course —</option>';
+  state.courses.forEach(c=>cS.innerHTML+=`<option>${c}</option>`);
+}
+function logSession(){
+  const date=document.getElementById('f-date').value;
+  const sim=document.getElementById('f-sim').value;
+  const inst=document.getElementById('f-inst').value;
+  const course=document.getElementById('f-course').value;
+  const remarks=document.getElementById('f-remarks').value.trim();
+  if(!date||!sim||!inst||!course){toast('⚠ Please fill all required fields','warn');return;}
+  if(!selectedSlot){toast('⚠ Please select a slot','warn');return;}
+  const used=usedSlots(date,sim);
+  const maxSlots=sim==='IPT'?3:5;
+  if(used.includes(selectedSlot)){toast('⛔ That slot is already taken','err');return;}
+  if(used.length>=maxSlots){toast('⛔ All slots are booked for this device today','err');return;}
+  const now=new Date();
+  state.sessions.unshift({date,sim,slot:selectedSlot,inst,course,remarks,id:Date.now(),loggedAt:now.toISOString()});
+  state.lastUpdated=now.toISOString();
+  save();
+  const slotLabel=sim==='IPT'?selectedSlot:'Slot '+selectedSlot;
+  toast('✅ Session logged — '+sim+' '+slotLabel);
+  clearForm();
+}
+function clearForm(){
+  document.getElementById('f-sim').value='';
+  document.getElementById('f-inst').value='';
+  document.getElementById('f-course').value='';
+  document.getElementById('f-remarks').value='';
+  selectedSlot=null;updateSlots();
+}
+
+// ─── TOAST ─────────────────────────────────────────
+function toast(msg,type){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast show '+(type||'');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// ─── LAST UPDATED ──────────────────────────────────
+function renderLastUpdated(){
+  const lu=state.lastUpdated;
+  const bar=document.getElementById('lu-time');
+  const ago=document.getElementById('lu-ago');
+  const status=document.getElementById('lu-status');
+  const statusText=document.getElementById('lu-status-text');
+  if(!lu){bar.textContent='No sessions logged yet';ago.textContent='';status.style.display='none';return;}
+  const dt=new Date(lu);
+  bar.textContent=dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+' at '+dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const diffMs=Date.now()-dt.getTime();
+  const diffH=diffMs/3600000;
+  const diffD=diffMs/86400000;
+  let agoStr='';
+  if(diffH<1)agoStr=Math.round(diffMs/60000)+' minutes ago';
+  else if(diffH<24)agoStr=Math.round(diffH)+' hours ago';
+  else agoStr=Math.round(diffD)+' days ago';
+  ago.textContent=agoStr;
+  status.style.display='flex';
+  if(diffH<24){status.className='lu-status fresh';statusText.textContent='Updated today';}
+  else if(diffD<3){status.className='lu-status stale';statusText.textContent='Updated '+Math.round(diffD)+'d ago';}
+  else{status.className='lu-status old';statusText.textContent=Math.round(diffD)+' days since update';}
+}
+
+// ─── DASHBOARD ─────────────────────────────────────
+function renderDashboard(){
+  const s=state.sessions;
+  document.getElementById('stat-total').textContent=s.length;
+  document.getElementById('stat-a330').textContent=s.filter(x=>x.sim==='A330').length;
+  document.getElementById('stat-a320').textContent=s.filter(x=>x.sim==='A320').length;
+  document.getElementById('stat-ipt').textContent=s.filter(x=>x.sim==='IPT').length;
+  document.getElementById('stat-inst').textContent=[...new Set(s.map(x=>x.inst))].length;
+  document.getElementById('total-badge').textContent=s.length+' total';
+  renderLastUpdated();
+
+  const today=todayStr();
+  document.getElementById('today-label').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  // Build slot status cards for all 3 devices
+  const devices=[
+    {key:'A330',label:'Airbus A330',color:'#1a6fba',maxSlots:5,isIPT:false},
+    {key:'A320',label:'Airbus A320',color:'#6d28d9',maxSlots:5,isIPT:false},
+    {key:'IPT',label:'Integrated Panel Trainer',color:'#0e7c7b',maxSlots:3,isIPT:true}
+  ];
+  document.getElementById('slot-status-grid').innerHTML=devices.map(dev=>{
+    const map={};s.filter(x=>x.date===today&&x.sim===dev.key).forEach(x=>{map[x.slot]=x.inst;});
+    const booked=Object.keys(map).length;
+    const bc=booked>=dev.maxSlots?'var(--red-light)':'var(--green-light)';
+    const tc=booked>=dev.maxSlots?'var(--red)':'var(--green)';
+    let pills='';
+    if(dev.isIPT){
+      pills=IPT_SLOTS.map(sl=>{
+        const inst=map[sl.id];
+        const short=inst?inst.replace(/[Cc]apt\.|[Ff]\/[Oo]/g,'').trim().split(' ').pop():'';
+        return inst
+          ?`<div class="slot-pill taken"><span class="sp-num">${sl.icon}</span><span class="sp-lbl" title="${inst}">${sl.label}</span><span style="font-size:8px;display:block;overflow:hidden;text-overflow:ellipsis;">${short}</span></div>`
+          :`<div class="slot-pill free"><span class="sp-num">${sl.icon}</span><span class="sp-lbl">${sl.label}</span></div>`;
+      }).join('');
+    } else {
+      pills=[1,2,3,4,5].map(n=>{
+        if(map[n]){const short=map[n].replace(/[Cc]apt\.|[Ff]\/[Oo]/g,'').trim().split(' ').pop();return `<div class="slot-pill taken"><span class="sp-num">${n}</span><span class="sp-lbl" title="${map[n]}">${short}</span></div>`;}
+        return `<div class="slot-pill free"><span class="sp-num">${n}</span><span class="sp-lbl">Free</span></div>`;
+      }).join('');
+    }
+    const bodyClass=dev.isIPT?'sim-slot-body-ipt':'sim-slot-body';
+    return `<div class="sim-slot-card"><div class="sim-slot-head"><div class="sim-dot" style="background:${dev.color}"></div><div class="sim-slot-title">${dev.label}</div><span class="badge" style="margin-left:auto;background:${bc};color:${tc};">${booked}/${dev.maxSlots}</span></div><div class="${bodyClass}">${pills}</div></div>`;
+  }).join('');
+
+  const cc={};s.forEach(x=>{cc[x.course]=(cc[x.course]||0)+1;});
+  const ceEl=document.getElementById('course-chart');
+  if(!Object.keys(cc).length){ceEl.innerHTML='<div class="empty"><div class="empty-icon">📊</div>No sessions yet</div>';}
+  else{
+    const max=Math.max(...Object.values(cc));
+    let h='<div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:9px;font-weight:700;">Sessions per Course</div><div class="chart-wrap">';
+    Object.entries(cc).sort((a,b)=>b[1]-a[1]).forEach(([c,n])=>{h+=`<div class="chart-bar-group"><div class="chart-count">${n}</div><div class="chart-bar" style="height:${Math.round(n/max*100)}%;background:linear-gradient(180deg,#1a6fba,#2563eb);"></div><div class="chart-label">${c.length>13?c.substring(0,13)+'…':c}</div></div>`;});
+    ceEl.innerHTML=h+'</div>';
+  }
+
+  const total=s.length,a330c=s.filter(x=>x.sim==='A330').length,a320c=s.filter(x=>x.sim==='A320').length,iptc=s.filter(x=>x.sim==='IPT').length;
+  const simEl=document.getElementById('sim-usage');
+  if(!total){simEl.innerHTML='<div class="empty"><div class="empty-icon">🛩️</div>No data yet</div>';}
+  else{
+    const p330=Math.round(a330c/total*100),p320=Math.round(a320c/total*100),pipt=Math.round(iptc/total*100);
+    simEl.innerHTML=`
+      <div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="font-size:13px;color:var(--a330);font-weight:700;">✈ Airbus A330</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text2);font-weight:600;">${a330c} · ${p330}%</span></div><div style="height:9px;background:var(--surface3);border-radius:5px;overflow:hidden;border:1px solid var(--border);"><div style="height:100%;width:${p330}%;background:linear-gradient(90deg,#1a6fba,#3b82f6);border-radius:5px;transition:width .6s;"></div></div></div>
+      <div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="font-size:13px;color:var(--a320);font-weight:700;">✈ Airbus A320</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text2);font-weight:600;">${a320c} · ${p320}%</span></div><div style="height:9px;background:var(--surface3);border-radius:5px;overflow:hidden;border:1px solid var(--border);"><div style="height:100%;width:${p320}%;background:linear-gradient(90deg,#6d28d9,#8b5cf6);border-radius:5px;transition:width .6s;"></div></div></div>
+      <div><div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="font-size:13px;color:var(--ipt);font-weight:700;">🖥️ IPT</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text2);font-weight:600;">${iptc} · ${pipt}%</span></div><div style="height:9px;background:var(--surface3);border-radius:5px;overflow:hidden;border:1px solid var(--border);"><div style="height:100%;width:${pipt}%;background:linear-gradient(90deg,#0e7c7b,#14b8a6);border-radius:5px;transition:width .6s;"></div></div></div>`;
+  }
+
+  const tbody=document.getElementById('sessions-tbody');
+  tbody.innerHTML=!s.length?'<tr><td colspan="7"><div class="empty"><div class="empty-icon">📋</div>No sessions yet</div></td></tr>':s.slice(0,25).map((x,i)=>{
+    const simBadge=x.sim==='IPT'?'badge-ipt':(x.sim==='A330'?'badge-a330':'badge-a320');
+    return `<tr><td style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">${i+1}</td><td>${x.date}</td><td><span class="badge ${simBadge}">${x.sim}</span></td><td><span class="badge badge-slot">${x.slot}</span></td><td style="font-weight:700">${x.inst}</td><td><span class="course-chip">${x.course}</span></td><td style="color:var(--muted);font-size:12px">${x.remarks||'—'}</td></tr>`;
+  }).join('');
+}
+
+// ─── INSTRUCTORS ───────────────────────────────────
+function renderInstructors(){
+  document.getElementById('inst-count-badge').textContent=state.instructors.length+' instructors';
+  const grid=document.getElementById('inst-grid');
+  if(!state.instructors.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">👨‍✈️</div>Add instructors in the Manage tab</div>';return;}
+  grid.innerHTML=state.instructors.map(inst=>{
+    const ss=state.sessions.filter(s=>s.inst===inst);
+    const a330=ss.filter(s=>s.sim==='A330').length,a320=ss.filter(s=>s.sim==='A320').length;
+    const courses=[...new Set(ss.map(s=>s.course))];
+    const pct=ss.length>0?Math.round(a330/ss.length*100):0;
+    const initials=inst.replace(/[Cc]apt\.|[Ff]\/[Oo]|[Ss]\/[Oo]/g,'').trim().split(' ').map(w=>w[0]||'').join('').substring(0,2).toUpperCase();
+    return `<div class="inst-card" onclick="showInstDetail('${inst.replace(/'/g,"\\'")}')"><div class="inst-avatar">${initials||'?'}</div><div class="inst-name">${inst}</div><div class="inst-role">Flight Instructor</div><div style="display:flex;justify-content:space-between;align-items:center;"><div style="display:flex;gap:12px;font-size:12px;font-weight:600;"><span style="color:var(--a330);">✈ A330: ${a330}</span><span style="color:var(--a320);">✈ A320: ${a320}</span></div><span style="font-size:22px;font-weight:800;color:var(--accent)">${ss.length}</span></div><div class="inst-bar"><div class="inst-bar-fill" style="width:${pct}%"></div></div><div style="margin-top:9px;">${courses.length>0?courses.map(c=>`<span class="course-chip">${c}</span>`).join(''):'<span style="color:var(--muted);font-size:12px;">No sessions yet</span>'}</div></div>`;
+  }).join('');
+}
+function showInstDetail(inst){
+  const ss=state.sessions.filter(s=>s.inst===inst);
+  const a330=ss.filter(s=>s.sim==='A330').length,a320=ss.filter(s=>s.sim==='A320').length;
+  const cc={};ss.forEach(s=>{cc[s.course]=(cc[s.course]||0)+1;});
+  document.getElementById('modal-content').innerHTML=`<h2 style="font-size:21px;font-weight:800;margin-bottom:3px;">${inst}</h2><div style="color:var(--muted);font-size:10px;margin-bottom:18px;text-transform:uppercase;letter-spacing:2px;font-weight:700;">Flight Instructor Profile</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:16px;"><div style="background:var(--accent-light);border-radius:10px;padding:13px;text-align:center;"><div style="font-size:28px;font-weight:800;color:var(--accent)">${ss.length}</div><div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;">Total</div></div><div style="background:var(--a330-light);border-radius:10px;padding:13px;text-align:center;"><div style="font-size:28px;font-weight:800;color:var(--a330)">${a330}</div><div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;">A330</div></div><div style="background:var(--a320-light);border-radius:10px;padding:13px;text-align:center;"><div style="font-size:28px;font-weight:800;color:var(--a320)">${a320}</div><div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;">A320</div></div></div><hr class="divider"><div style="font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:11px;font-weight:700;">Course Breakdown</div>${!Object.keys(cc).length?'<div style="color:var(--muted);font-size:13px;">No sessions</div>':Object.entries(cc).map(([c,n])=>`<div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="font-size:13px;font-weight:600;">${c}</span><span style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--accent);">${n}</span></div><div style="height:5px;background:var(--border);border-radius:3px;margin-bottom:11px;overflow:hidden;"><div style="height:100%;width:${Math.round(n/ss.length*100)}%;background:linear-gradient(90deg,var(--a330),var(--a320));border-radius:3px;"></div></div>`).join('')}<hr class="divider"><div style="font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:11px;font-weight:700;">Session History</div>${!ss.length?'<div style="color:var(--muted);font-size:13px;">No sessions</div>':ss.map(s=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;gap:7px;"><span style="color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;">${s.date}</span><span class="badge badge-${s.sim.toLowerCase()}">${s.sim}</span><span class="badge badge-slot">Slot ${s.slot||'—'}</span><span class="course-chip" style="margin:0;">${s.course}</span></div>`).join('')}`;
+  document.getElementById('inst-modal').classList.add('open');
+}
+function closeModal(){document.getElementById('inst-modal').classList.remove('open');}
+
+// ─── REPORTS ───────────────────────────────────────
+function initReportControls(){
+  // Populate year dropdown from session data + current year
+  const years=new Set([new Date().getFullYear()]);
+  state.sessions.forEach(s=>{const y=parseInt(s.date.split('-')[0]);if(y)years.add(y);});
+  const ySel=document.getElementById('ctrl-year');
+  ySel.innerHTML=[...years].sort((a,b)=>b-a).map(y=>`<option value="${y}" ${y===new Date().getFullYear()?'selected':''}>${y}</option>`).join('');
+  // Set current month
+  document.getElementById('ctrl-month').value=new Date().getMonth();
+  document.getElementById('ctrl-quarter').value=Math.ceil((new Date().getMonth()+1)/3);
+}
+
+function setPeriodType(type,el){
+  periodType=type;
+  document.querySelectorAll('.period-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('ctrl-month-group').style.display=type==='monthly'?'':'none';
+  document.getElementById('ctrl-quarter-group').style.display=type==='quarterly'?'':'none';
+  document.getElementById('ctrl-half-group').style.display=type==='halfyear'?'':'none';
+}
+
+function getDateRange(){
+  const year=parseInt(document.getElementById('ctrl-year').value);
+  let start,end,label,periodLabel;
+  if(periodType==='monthly'){
+    const m=parseInt(document.getElementById('ctrl-month').value);
+    start=new Date(year,m,1);end=new Date(year,m+1,0);
+    label=MONTHS[m]+' '+year;
+    periodLabel='MONTHLY REPORT';
+  } else if(periodType==='quarterly'){
+    const q=parseInt(document.getElementById('ctrl-quarter').value);
+    const qm=(q-1)*3;
+    start=new Date(year,qm,1);end=new Date(year,qm+3,0);
+    label='Q'+q+' '+year+' ('+MONTHS_SHORT[qm]+'–'+MONTHS_SHORT[qm+2]+')';
+    periodLabel='QUARTERLY REPORT';
+  } else if(periodType==='halfyear'){
+    const h=parseInt(document.getElementById('ctrl-half').value);
+    start=h===1?new Date(year,0,1):new Date(year,6,1);
+    end=h===1?new Date(year,5,30):new Date(year,11,31);
+    label='H'+h+' '+year+' ('+(h===1?'Jan–Jun':'Jul–Dec')+')';
+    periodLabel='HALF-YEAR REPORT';
+  } else {
+    start=new Date(year,0,1);end=new Date(year,11,31);
+    label='Full Year '+year;
+    periodLabel='ANNUAL REPORT';
+  }
+  return{start,end,label,periodLabel};
+}
+
+function filterSessions(start,end){
+  const s=start.toISOString().split('T')[0];
+  const e=end.toISOString().split('T')[0];
+  return state.sessions.filter(x=>x.date>=s&&x.date<=e);
+}
+
+function utilBar(name,count,maxCount,color,subLabel){
+  const pct=maxCount>0?Math.round(count/maxCount*100):0;
+  return `<div class="util-row">
+    <div class="util-name" title="${name}">${name}</div>
+    <div class="util-bar-wrap"><div class="util-bar-fill" style="width:${pct}%;background:${color};"></div></div>
+    <div class="util-count">${count}</div>
+    <div class="util-pct">${pct}%</div>
+  </div>`;
+}
+
+function generateReport(){
+  const{start,end,label,periodLabel}=getDateRange();
+  const sessions=filterSessions(start,end);
+  const total=sessions.length;
+  const a330=sessions.filter(s=>s.sim==='A330').length;
+  const a320=sessions.filter(s=>s.sim==='A320').length;
+  const ipt=sessions.filter(s=>s.sim==='IPT').length;
+  const activeInst=[...new Set(sessions.map(s=>s.inst))].length;
+
+  document.getElementById('rpt-period-label').textContent=periodLabel;
+  document.getElementById('rpt-title').textContent='Training Device & Instructor Utilization Report';
+  document.getElementById('rpt-date-range').textContent=label;
+  document.getElementById('rpt-gen-time').textContent='Generated on '+new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+  document.getElementById('rpt-kpi-total').textContent=total;
+  document.getElementById('rpt-kpi-a330').textContent=a330;
+  document.getElementById('rpt-kpi-a320').textContent=a320;
+  document.getElementById('rpt-kpi-ipt').textContent=ipt;
+  document.getElementById('rpt-kpi-inst').textContent=activeInst;
+
+  const days=Math.round((end-start)/(1000*60*60*24))+1;
+  const simMaxCap=days*5;
+  const iptMaxCap=days*3;
+  document.getElementById('rpt-sim-cap').textContent=`${days} days · SIM: ${simMaxCap} max · IPT: ${iptMaxCap} max`;
+  const simBody=document.getElementById('rpt-sim-body');
+  if(!total){simBody.innerHTML='<div class="empty">No sessions in this period</div>';}
+  else{
+    const a330p=simMaxCap>0?Math.round(a330/simMaxCap*100):0;
+    const a320p=simMaxCap>0?Math.round(a320/simMaxCap*100):0;
+    const iptp=iptMaxCap>0?Math.round(ipt/iptMaxCap*100):0;
+    simBody.innerHTML=`
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px;">
+        <div style="background:var(--a330-light);border-radius:10px;padding:14px;text-align:center;">
+          <div style="font-size:10px;color:var(--a330);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Airbus A330</div>
+          <div style="font-size:30px;font-weight:800;color:var(--a330);">${a330}</div>
+          <div style="font-size:11px;color:var(--muted);font-weight:600;">${a330p}% of max capacity</div>
+          <div style="height:5px;background:#bfdbfe;border-radius:3px;margin-top:8px;overflow:hidden;"><div style="height:100%;width:${a330p}%;background:var(--a330);border-radius:3px;"></div></div>
+        </div>
+        <div style="background:var(--a320-light);border-radius:10px;padding:14px;text-align:center;">
+          <div style="font-size:10px;color:var(--a320);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Airbus A320</div>
+          <div style="font-size:30px;font-weight:800;color:var(--a320);">${a320}</div>
+          <div style="font-size:11px;color:var(--muted);font-weight:600;">${a320p}% of max capacity</div>
+          <div style="height:5px;background:#ddd6fe;border-radius:3px;margin-top:8px;overflow:hidden;"><div style="height:100%;width:${a320p}%;background:var(--a320);border-radius:3px;"></div></div>
+        </div>
+        <div style="background:var(--ipt-light);border-radius:10px;padding:14px;text-align:center;">
+          <div style="font-size:10px;color:var(--ipt);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">IPT</div>
+          <div style="font-size:30px;font-weight:800;color:var(--ipt);">${ipt}</div>
+          <div style="font-size:11px;color:var(--muted);font-weight:600;">${iptp}% of max capacity</div>
+          <div style="height:5px;background:#99f6e4;border-radius:3px;margin-top:8px;overflow:hidden;"><div style="height:100%;width:${iptp}%;background:var(--ipt);border-radius:3px;"></div></div>
+        </div>
+      </div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:13px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;">
+        <div><div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;">Combined Total</div><div style="font-size:22px;font-weight:800;color:var(--text);">${total}</div></div>
+        <div><div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;">Max Capacity</div><div style="font-size:22px;font-weight:800;color:var(--text);">${simMaxCap*2+iptMaxCap}</div><div style="font-size:10px;color:var(--muted);">All 3 devices</div></div>
+        <div><div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;">Overall Utilization</div><div style="font-size:22px;font-weight:800;color:var(--accent);">${(simMaxCap*2+iptMaxCap)>0?Math.round(total/(simMaxCap*2+iptMaxCap)*100):0}%</div></div>
+      </div>`;
+  }
+
+  // Period breakdown (monthly grid for non-monthly periods)
+  const breakdownSection=document.getElementById('rpt-breakdown-section');
+  const breakdownBody=document.getElementById('rpt-breakdown-body');
+  if(periodType==='monthly'){
+    breakdownSection.style.display='none';
+  } else {
+    breakdownSection.style.display='';
+    // Build month cells for the period
+    const monthSet=[];
+    const cur=new Date(start.getFullYear(),start.getMonth(),1);
+    while(cur<=end){monthSet.push(new Date(cur));cur.setMonth(cur.getMonth()+1);}
+    if(!total){breakdownBody.innerHTML='<div class="empty">No sessions in this period</div>';}
+    else{
+      const maxMo=Math.max(...monthSet.map(m=>{const y=m.getFullYear(),mo=m.getMonth();return sessions.filter(s=>{const[sy,sm]=s.date.split('-');return parseInt(sy)===y&&parseInt(sm)-1===mo;}).length;}),1);
+      breakdownBody.innerHTML=`<div class="month-mini-grid">${monthSet.map(m=>{
+        const y=m.getFullYear(),mo=m.getMonth();
+        const cnt=sessions.filter(s=>{const[sy,sm]=s.date.split('-');return parseInt(sy)===y&&parseInt(sm)-1===mo;}).length;
+        const pct=Math.round(cnt/maxMo*100);
+        return `<div class="month-cell"><div class="month-cell-name">${MONTHS_SHORT[mo]} ${y!==start.getFullYear()?y:''}</div><div class="month-cell-val">${cnt}</div><div class="month-cell-sub">sessions</div><div style="height:3px;background:var(--border);border-radius:2px;margin-top:6px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:var(--accent);border-radius:2px;"></div></div></div>`;
+      }).join('')}</div>`;
+    }
+  }
+
+  // Instructor utilization
+  const instBody=document.getElementById('rpt-inst-body');
+  document.getElementById('rpt-inst-count').textContent=activeInst+' active';
+  if(!total){instBody.innerHTML='<div class="empty">No sessions in this period</div>';}
+  else{
+    const instData=state.instructors.map(inst=>{
+      const ss=sessions.filter(s=>s.inst===inst);
+      const i330=ss.filter(s=>s.sim==='A330').length;
+      const i320=ss.filter(s=>s.sim==='A320').length;
+      return{inst,total:ss.length,a330:i330,a320:i320};
+    }).filter(x=>x.total>0).sort((a,b)=>b.total-a.total);
+    const maxI=instData.length>0?instData[0].total:1;
+    instBody.innerHTML=`
+      <div style="margin-bottom:8px;display:grid;grid-template-columns:180px 1fr 40px 38px;gap:12px;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700;padding:0 0 6px;border-bottom:1px solid var(--border);">
+        <div>Instructor</div><div>Sessions</div><div style="text-align:right;">Count</div><div style="text-align:right;">%</div>
+      </div>
+      ${instData.map(d=>{
+        const pct=maxI>0?Math.round(d.total/maxI*100):0;
+        const gradBar=`linear-gradient(90deg,#1a6fba ${Math.round(d.a330/d.total*100)}%,#6d28d9 ${Math.round(d.a330/d.total*100)}%)`;
+        return `<div class="util-row">
+          <div class="util-name" title="${d.inst}">${d.inst}</div>
+          <div class="util-bar-wrap"><div class="util-bar-fill" style="width:${pct}%;background:${gradBar};"></div></div>
+          <div class="util-count">${d.total}</div>
+          <div class="util-pct">${Math.round(d.total/total*100)}%</div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);font-weight:600;margin-top:-6px;margin-bottom:8px;padding-left:192px;">
+          <span style="color:var(--a330);">A330: ${d.a330}</span> &nbsp;·&nbsp; <span style="color:var(--a320);">A320: ${d.a320}</span>
+        </div>`;
+      }).join('')}
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-top:8px;font-size:12px;color:var(--text2);font-weight:600;">
+        <span style="color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-size:10px;">Summary — </span>
+        ${instData.length} instructors · Avg ${instData.length>0?(total/instData.length).toFixed(1):0} sessions/instructor
+      </div>`;
+  }
+
+  // Course breakdown
+  const courseBody=document.getElementById('rpt-course-body');
+  if(!total){courseBody.innerHTML='<div class="empty">No sessions in this period</div>';}
+  else{
+    const cc={};sessions.forEach(s=>{cc[s.course]=(cc[s.course]||0)+1;});
+    const sorted=Object.entries(cc).sort((a,b)=>b[1]-a[1]);
+    const maxC=sorted.length>0?sorted[0][1]:1;
+    courseBody.innerHTML=sorted.map(([c,n])=>{
+      const pct=Math.round(n/total*100);
+      const barPct=Math.round(n/maxC*100);
+      return `<div class="util-row"><div class="util-name" title="${c}">${c}</div><div class="util-bar-wrap"><div class="util-bar-fill" style="width:${barPct}%;background:linear-gradient(90deg,#1a6fba,#2563eb);"></div></div><div class="util-count">${n}</div><div class="util-pct">${pct}%</div></div>`;
+    }).join('');
+  }
+
+  // Session log
+  document.getElementById('rpt-session-count').textContent=total+' sessions';
+  const tbody=document.getElementById('rpt-session-tbody');
+  tbody.innerHTML=!sessions.length?'<tr><td colspan="7"><div class="empty">No sessions in this period</div></td></tr>':sessions.map((x,i)=>`<tr><td style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">${i+1}</td><td>${x.date}</td><td><span class="badge badge-${x.sim.toLowerCase()}">${x.sim}</span></td><td><span class="badge badge-slot">Slot ${x.slot||'—'}</span></td><td style="font-weight:700">${x.inst}</td><td><span class="course-chip">${x.course}</span></td><td style="color:var(--muted);font-size:12px">${x.remarks||'—'}</td></tr>`).join('');
+
+  document.getElementById('report-output').classList.add('visible');
+  document.getElementById('report-output').scrollIntoView({behavior:'smooth',block:'start'});
+  toast('✅ Report generated: '+label);
+}
+
+function printReport(){
+  if(!document.getElementById('report-output').classList.contains('visible')){toast('⚠ Generate a report first','warn');return;}
+  window.print();
+}
+
+// ─── MANAGE ────────────────────────────────────────
+function renderManage(){
+  document.getElementById('inst-mgmt-count').textContent=state.instructors.length;
+  document.getElementById('inst-list').innerHTML=!state.instructors.length?'<div class="empty"><div class="empty-icon">👤</div>No instructors added</div>':state.instructors.map((i,idx)=>`<div class="mgmt-item"><span class="mgmt-item-idx">${idx+1}</span><span style="flex:1">${i}</span><button class="btn btn-danger btn-sm" onclick="removeInst(${idx})">✕</button></div>`).join('');
+  document.getElementById('course-mgmt-count').textContent=state.courses.length;
+  document.getElementById('course-list').innerHTML=!state.courses.length?'<div class="empty"><div class="empty-icon">📚</div>No courses added</div>':state.courses.map((c,idx)=>`<div class="mgmt-item"><span class="mgmt-item-idx">${idx+1}</span><span style="flex:1">${c}</span><button class="btn btn-danger btn-sm" onclick="removeCourse(${idx})">✕</button></div>`).join('');
+  document.getElementById('mgmt-tbody').innerHTML=!state.sessions.length?'<tr><td colspan="7" class="empty">No sessions</td></tr>':state.sessions.map((s,i)=>`<tr><td style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">${i+1}</td><td>${s.date}</td><td><span class="badge badge-${s.sim.toLowerCase()}">${s.sim}</span></td><td><span class="badge badge-slot">Slot ${s.slot||'—'}</span></td><td style="font-weight:700">${s.inst}</td><td><span class="course-chip">${s.course}</span></td><td><button class="btn btn-danger btn-sm" onclick="delSession(${i})">Delete</button></td></tr>`).join('');
+}
+function addInstructor(){const el=document.getElementById('new-inst'),n=el.value.trim();if(!n)return;if(state.instructors.includes(n)){toast('⚠ Already exists','warn');return;}state.instructors.push(n);state.instructors.sort((a,b)=>a.localeCompare(b));save();el.value='';renderManage();toast('✅ Instructor added: '+n);}
+function removeInst(i){state.instructors.splice(i,1);save();renderManage();toast('🗑 Instructor removed');}
+function addCourse(){const el=document.getElementById('new-course'),n=el.value.trim();if(!n)return;if(state.courses.includes(n)){toast('⚠ Already exists','warn');return;}state.courses.push(n);state.courses.sort((a,b)=>a.localeCompare(b));save();el.value='';renderManage();toast('✅ Course added: '+n);}
+function removeCourse(i){state.courses.splice(i,1);save();renderManage();toast('🗑 Course removed');}
+function delSession(i){state.sessions.splice(i,1);save();renderManage();toast('🗑 Session deleted');}
+function clearAllSessions(){state.sessions=[];save();renderManage();toast('🗑 All sessions cleared','err');}
+
+// ─── INIT ──────────────────────────────────────────
+(async()=>{
+  await loadFromSheets();
+  renderDashboard();
+})();
+</script>
+</body>
+</html>
